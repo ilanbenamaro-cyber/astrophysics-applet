@@ -997,3 +997,37 @@ anchors UNMOVED (θ 24.7/23.6/24.8/26.7; max baseline 10,883 km; 2√27; 42 μas
 Tour Acts A–E + Act C/D reconstructions still read correctly; CLEAN timing ~119 ms (< budget);
 zero console errors. Old→new applies to every forward-looking gate assertion (prompt-file
 invariant blocks updated); dated historical records left as-is.
+
+---
+
+### Custom default FOV 350 → 300 μas — re-swept BHEX window under the corrected beam (Pass 2)
+DATE: 2026-07-21
+LAST_VERIFIED: 2026-07-21
+EXPIRES: NEVER
+STATUS: ACTIVE
+
+DECISION: `CUSTOM_DEFAULT_FOV_UAS` changed 350 → **300**. The user-image "BHEX window" was
+re-measured against the corrected restore beam (the P0 HWHM→FWHM fix above doubled the beam, so the
+2026-07-17 sweep at 300–350 μas was invalidated). Re-swept via the real `worker.js` (self-shim,
+byte-identical CLEAN) over {EHT 2017, 2022, ngEHT} × {BHEX off/on} × FOV 200–1,600 μas, on two
+images (a native-512² resolution-target ring + the WFU seal). Window = **EHT 2022 @ 300 μas**:
+ground-only is a bounded, legibly-partial ring, +BHEX completes it to clean concentric rings
+(ΔNCC +0.044, 0% aliased). Also (CHECK 5) added an in-product content-dependence caveat to
+ResolutionBudget, and (CHECK 3) made CUSTOM-SOURCE-PHYSICS state the shipped-default delta.
+RATIONALE: closes the previously UNDOCUMENTED 350-vs-300 choice (audit CHECK 4). Under the corrected
+beam, 300 is BOTH the ΔNCC peak of the region where the ground-only "before" is still recognizable
+AND the cleanest partial→complete visual (montages, not NCC alone — per the "Högbom near-inert /
+NCC-misleading" gotcha). 250 has a larger delta (+0.080) but its "before" is an ambiguous blob, not
+a partial ring; by 500 the ground array already resolves rings; by 800 BHEX adds ≈0. The showcase
+ARRAY (EHT 2022) is unchanged — the wider beam did not move it (EHT 2017 = mush before/after; ngEHT
+= already legible ground-only). Validation anchor: EHT 2022 @ 350 ground-only → Beam FWHM 20.5 μas,
+N_res 15 (matches the beam-fix artifact), confirming the harness is faithful.
+CONSEQUENCES: `constants.js` default + comment; `ResolutionBudget.js` + `app.css` caveat note;
+`CUSTOM-SOURCE-PHYSICS.md` re-swept section (old 2026-07-17 section marked SUPERSEDED, kept for
+provenance). No reconstruction math or hashes changed — Custom-regime only, astrophysical path
+byte-identical. Full grid: `_shared/user-image-bhex-resweep-2026-07-21.md`.
+ALTERNATIVES_REJECTED: keeping 350 (undocumented, smaller delta, specklier "after"); 250 (bigger
+delta but "before" is a blob, not a partial ring — fails the pedagogical intent); re-picking the
+array (EHT 2022 still wins the partial→complete test under the corrected beam).
+TRIGGERS_REVIEW_IF: the restore beam changes again (re-sweep); a new showcase image replaces the
+resolution target; the N=512 grid / 1,760 μas aliasing ceiling changes.

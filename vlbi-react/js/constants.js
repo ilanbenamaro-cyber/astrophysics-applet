@@ -93,11 +93,17 @@ export const DISH_DIAMETERS = {
 // never inherits a target's astrophysical units — it gets its own angular scale. The image
 // fills a fixed fraction of the field.
 export const CUSTOM_SOURCE_FRACTION = 0.9;
-// The default field is the measured on-grid "BHEX window" (USER-IMAGE BHEX WINDOW section):
-// at ~350 μas with EHT 2022 the Earth-only reconstruction is legibly partial and adding
-// BHEX visibly completes it (the two-regime landing point; handleTargetChange also loads
-// EHT 2022 there). Users can rescale via the size slider.
-export const CUSTOM_DEFAULT_FOV_UAS = 350;
+// The default field is the measured on-grid "BHEX window" (USER-IMAGE BHEX WINDOW section,
+// RE-SWEPT 2026-07-21 against the corrected restore beam — the pre-fix beam was 2× too narrow,
+// so the earlier 300–350 sweep was invalidated). At 300 μas with EHT 2022 the Earth-only
+// reconstruction is a bounded, legibly-partial ring and adding BHEX visibly completes it into
+// clean concentric rings. 300 (not 350) is the peak ΔNCC (+0.044) of the region where the
+// ground-only "before" is still recognizable AND the cleanest partial→complete visual — under
+// the corrected beam it is both, which closes the old undocumented 350-vs-300 choice (the
+// pre-fix beam shipped 350 while 300 already carried the larger delta). 250 has a larger delta
+// still (+0.080) but its "before" is an ambiguous blob, not a partial ring. handleTargetChange
+// also loads EHT 2022 here. Users can rescale via the size slider.
+export const CUSTOM_DEFAULT_FOV_UAS = 300;
 // The EHT 2017 coverage sweet spot (recovery peaks near here; occupancy ∝ 1/FOV² degrades
 // larger fields) — used only in the ResolutionBudget coverage lesson, NOT as the default.
 export const EHT2017_SWEETSPOT_FOV_UAS = 800;

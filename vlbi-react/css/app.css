@@ -617,6 +617,17 @@ input[type="range"]::-moz-range-thumb {
   border-radius: 3px;
 }
 .res-budget-note-guide strong { color: var(--accent-teal); }
+/* Content-dependence caveat (CUSTOM-SOURCE-PHYSICS Check 5): honest, quiet — a neutral
+   left rule so it reads as a caveat, never out-brighting the teal guide or amber warning. */
+.res-budget-note-content {
+  border-top: none;
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  border-left: 2px solid var(--border);
+  background: var(--bg-2);
+  border-radius: 3px;
+}
+.res-budget-note-content strong { color: var(--text-primary); }
 /* Quiet call-to-action on the +BHEX rung while the guide is showing — a thin accent ring
    that breathes; static under reduced motion. Must not out-bright the gold data layer. */
 .res-budget-step.is-suggested {
