@@ -227,7 +227,74 @@ fictitious. It is BOTH (1) and (2), at different scales.
 
 ---
 
+## USER-IMAGE BHEX WINDOW — RE-SWEPT against the corrected restore beam (2026-07-21)
+
+**Supersedes the 2026-07-17 sweep below.** The P0 restore-beam fix (HWHM→FWHM; CLEAN hash
+re-baselined 2154452775→1397912851, decisions.md 2026-07-21) doubled the beam FWHM everywhere, so
+every ΔNCC / beam / N_res in the original 2026-07-17 table was measured with a 2×-too-narrow beam
+and is INVALID. Re-measured with the corrected `worker.js` (real worker via the `simCore` path;
+dec 12.391°, 12 h, 230 GHz, N=512, source fraction 0.9, noise 0, dish = preset mean; NCC =
+zero-mean cross-correlation of CLEAN vs the scaled truth). Ring target byte-exact (native 512²);
+WFU seal 148²→512² bilinear (secondary content-dependence check only). NCC's zero-mean/normalized
+form makes it invariant to global tone/decode differences, so the window decision is robust.
+
+### The window: EHT 2022 @ 300 μas (was 350)
+
+All swept cells 200–1,600 μas are ON-GRID (0% BHEX aliased; ≤ the 1,760 μas ceiling). ΔNCC peaks
+at small FOV and shrinks with scale (both images); the beam sharpens ~3× (real resolution). Beam
+is image-independent (depends on array + FOV only):
+
+| Array | image | Δ@200 | Δ@250 | Δ@300 | Δ@350 | Δ@400 | Δ@500 | Δ@800 | beam off→on @300 μas |
+|---|---|---|---|---|---|---|---|---|---|
+| EHT 2017 | rings | +0.067 | +0.057 | +0.037 | +0.025 | +0.021 | +0.010 | +0.002 | 19.9 → 7.0 |
+| EHT 2022 | rings | +0.103 | +0.080 | **+0.044** | +0.034 | +0.028 | +0.020 | +0.005 | 19.9 → 7.0 |
+| ngEHT    | rings | +0.083 | +0.083 | +0.054 | +0.043 | +0.032 | +0.023 | +0.006 | 17.6 → 7.0 |
+| EHT 2022 | seal  | +0.047 | +0.030 | +0.014 | +0.015 | +0.010 | +0.008 | +0.002 | 19.9 → 7.0 |
+| ngEHT    | seal  | +0.031 | +0.030 | +0.021 | +0.022 | +0.014 | +0.011 | +0.003 | 17.6 → 7.0 |
+
+Full 66-cell grid (NCC off/on, fill %, N_res, alias %): `_shared/user-image-bhex-resweep-2026-07-21.md`.
+
+**Visual verdict (real CLEAN before/after; montages in the artifact):**
+- **EHT 2022 @ 300 μas is the honest window (the shipped Custom default).** Ground-only = a
+  bounded, legibly-partial ring; +BHEX = clean concentric rings + cross (ΔNCC +0.044), fully
+  on-grid. This is the "aha." **300 (not 350)** because under the corrected beam it is BOTH the
+  ΔNCC peak of the region where the ground-only "before" is still recognizable AND the cleanest
+  partial→complete visual — which closes the old undocumented 350-vs-300 choice (CHECK 4 of the
+  2026-07-21 audit; the pre-fix 2×-narrow beam shipped 350 while 300 already carried the larger
+  delta). **250** has a larger delta still (+0.080) but its "before" reads as an ambiguous blob,
+  not a partial ring; by **500** the ground array already shows rings; by **800** BHEX adds ≈0.
+- **EHT 2017 rejected as the demo array** — 8 stations too sparse; banded mush before AND after.
+- **ngEHT rejected as the demo array** — ground recovery already legible Earth-only (no "partial
+  before"); largest raw deltas, but it fails the "partial → completed" intent.
+- **The array pick (EHT 2022) is unchanged from 2026-07-17** — the wider correct beam did not move
+  it; the window stayed in the old 250–350 band, now peaking at 300.
+
+### The WFU seal at the default (content-dependence — conclusion unchanged, now surfaced in-product)
+At EHT 2022 @ 300 μas the seal's ΔNCC is only **+0.014** (vs the ring target's +0.044): ground-only
+is a soft blob with faint structure, +BHEX adds a real-but-MODEST, speckly refinement — the ring
+lettering does NOT become legible at any on-grid scale. Confirmed under the corrected beam. Why
+unchanged: BHEX adds **resolution**, not the dense **coverage** a fine-detail logo needs; the seal
+is under-scaled where BHEX's delta is large and already coverage-limited where it is legible. This
+is why we ship the bold Resolution Target as the showcase, and now surface the caveat in-product —
+the ResolutionBudget content-dependence note (CHECK 5): *"Bold, simple shapes resolve most clearly.
+Fine detail may stay soft even with BHEX — that needs more ground stations for denser coverage, not
+just one longer baseline for sharper resolution."* — so an uploader isn't implicitly promised the
+ring's clean resolve for a detailed logo.
+
+### CHECK 3 correction (shipped-default figure now self-consistent)
+The default is EHT 2022 @ 300 μas → ΔNCC **+0.044** (rings), 0% aliased. The default FOV and its
+headline delta now describe the SAME cell — resolving the 2026-07-17 mismatch (that doc headlined
++0.044 @300 but shipped 350 @ +0.034).
+
+**Astrophysical path untouched** — this phase changed only the Custom default FOV constant
+(350→300) and added an in-product honesty caveat; no reconstruction math or hashes changed.
+
+---
+
 ## USER-IMAGE BHEX WINDOW — where adding BHEX honestly, visibly resolves detail (2026-07-17)
+
+> **SUPERSEDED 2026-07-21** — every ΔNCC / beam / N_res below was measured with the pre-fix
+> restore beam (2× too narrow) and is INVALID. See the re-swept section above. Kept for provenance.
 
 **Prompted by:** Alejandro wants the user-image regime to be a "watch it resolve" experience —
 Earth-only shows partial recovery, adding BHEX gives a NOTICEABLE, honest, computed improvement

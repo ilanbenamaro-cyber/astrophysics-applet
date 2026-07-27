@@ -93,6 +93,11 @@ export function ResolutionBudget({
         ≈ ${EHT2017_SWEETSPOT_FOV_UAS} μas for EHT 2017); enlarge past it and striping
         returns. Adding stations or BHEX raises both at once.
       </p>
+      <p className="res-budget-note res-budget-note-content" role="note">
+        <strong>Bold, simple shapes resolve most clearly.</strong> Fine detail — dense lettering,
+        fine texture — may stay soft even with BHEX: that needs more ground stations for denser
+        coverage, not just one longer baseline for sharper resolution.
+      </p>
       ${showGuide ? html`
         <p className="res-budget-note res-budget-note-guide" role="note">
           This Earth-sized array leaves fine detail <strong>unresolved</strong> at this scale.
