@@ -170,8 +170,6 @@ export function App() {
             onTargetChange=${left.handleTargetChange}
             effectiveSourceFraction=${left.effectiveSourceFraction}
             ringFraction=${left.ringFraction}
-            inverted=${left.controls.invert}
-            onToggleInvert=${left.handleToggleInvert}
             compareMode=${compareMode}
             onToggleCompare=${handleToggleCompare}
           />
@@ -198,6 +196,14 @@ export function App() {
 
             <section id="tour-images" className="panel-section">
               <h2>Image Reconstruction</h2>
+              <div className="recon-invert">
+                <button
+                  className=${'btn btn-ghost btn-xs invert-toggle' + (left.controls.invert ? ' is-on' : '')}
+                  onClick=${left.handleToggleInvert}
+                  aria-pressed=${left.controls.invert}
+                  title="Invert brightness so dark ink becomes the emitter on dark sky — real sources are bright on dark. Changes the source before reconstruction."
+                >${left.controls.invert ? '✓ Inverted (ink = emission)' : 'Invert brightness (ink → emission)'}</button>
+              </div>
               <${ResolutionBudget}
                 selectedTarget=${left.selectedTarget}
                 controls=${left.controls}
