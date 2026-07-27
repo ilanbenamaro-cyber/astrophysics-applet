@@ -15,6 +15,19 @@ import { loadImagePresetAsync } from './presets.js';
 import { drawHot } from './simRender.js';
 import { exportFITS } from './fitsExport.js';
 
+// Noise slider → noiseScale perceptual remap (CONTROL LAYER ONLY — worker.js unchanged).
+// The worker's noise is LINEAR in noiseScale (σ ∝ noiseScale, worker.js:113) and the physics
+// is correct, but on the M87*/EHT default the entire usable SNR band (recognizable → gone) lives
+// in noiseScale ∈ [0, ~0.03] — ~3 % of the old linear [0,1] slider — so one 0.01 step fell off a
+// real (but smooth, continuous) SNR cliff (diagnostic: _shared/noise-slider-diagnostic-2026-07-21.md,
+// cause = mapping artifact). This exponential curve dedicates most of the travel to that band so
+// equal slider travel ≈ equal perceptual change. Endpoints are exact: f(0)=0 (default → byte-identical
+// noiseless reconstruction, hashes unchanged) and f(1)=1 (max noiseScale preserved).
+const NOISE_CURVE_BASE = 1000;
+export function noiseSliderToScale(pos) {
+  return (Math.pow(NOISE_CURVE_BASE, pos) - 1) / (NOISE_CURVE_BASE - 1);
+}
+
 const DEFAULT_CONTROLS = {
   declination: SKY_TARGETS['M87*'].dec, duration: 12, frequency: 230,
   noise: 0,
@@ -229,7 +242,7 @@ export function useSimulation() {
       workerRef.current.postMessage(
         { type: 'reconstruct', id, grayscale: gs, uvPoints: uv, params: {
             N: IMAGE_SIZE,
-            noise:        controls.noise,
+            noise:        noiseSliderToScale(controls.noise),
             method:       controls.method,
             dishDiameter: controls.dishDiameter,
             frequency:    controls.frequency,
