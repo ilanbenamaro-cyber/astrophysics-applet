@@ -975,3 +975,27 @@ provably correct and the worker diff is empty → you're hashing a different byt
 regression.
 
 RESOLVED: N/A — methodology note. Pass 2 ring path proven unchanged by the input-diff gate above.
+
+---
+
+### "Invert brightness" is a SOURCE control (feeds the worker), NOT a display-only transform
+DATE_DISCOVERED: 2026-07-27
+AREA: vlbi-react/js/useSimulation.js (controls.invert), ImageGallery/App invert toggle
+SEVERITY: LOW (design awareness — avoids a wrong assumption)
+
+WHAT HAPPENED: relocating the invert toggle, the natural assumption was that invert is a display/
+canvas transform (like the Dirty/CLEAN toggle). It is NOT. `controls.invert` drives the
+`effectiveGrayscale` memo (useSimulation.js:151, reflects `mx − px`) → `scaledGrayscale` → the worker
+dispatch (`gs = scaledGrayscale.slice()`, :226): it changes the SOURCE image before the FFT and
+re-runs the reconstruction. For a custom dark-on-light logo it makes the ink the emitter.
+
+WHY IT'S HASH-SAFE ANYWAY: when off (the default, and always for astrophysical targets), the memo
+returns the SAME array reference (`if (!grayscale || !controls.invert) return grayscale;`), so the
+M87*/black-hole ring path is byte-identical and the CLEAN/Dirty hashes are untouched.
+
+HOW TO AVOID: treat invert as a reconstruction-affecting SOURCE control (place/label it accordingly —
+it now lives under the Image Reconstruction heading with copy noting it changes the source). Do NOT
+assume moving/renaming it is display-only; but toggling the DEFAULT (off→on) on the M87* path does
+change the reconstruction (only the off state is hash-safe).
+
+RESOLVED: N/A — design note (invert relocation, merge 98e9f1c).

@@ -250,7 +250,10 @@ simRender.js      — pure canvas renderers lifted from ContourMap/ImageCanvas (
   uvPoints: [{u: number, v: number}],   // UV sample coordinates (already offset by N/2)
   params: {
     N: number,           // IMAGE_SIZE (512)
-    noise: number,       // noise amplitude [0,1]
+    noise: number,       // noiseScale — the worker's LINEAR noise amplitude. NOTE: the slider value
+                         // (controls.noise, position [0,1]) is remapped to this via
+                         // noiseSliderToScale(pos)=(1000^pos−1)/999 at the dispatch (useSimulation.js);
+                         // the worker still sees a linear noiseScale (physics unchanged, endpoints 0→0/1→1)
     method: string,      // 'none' | 'clean' | 'mem'
     dishDiameter: number, // meters
     frequency: number,   // GHz

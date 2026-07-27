@@ -379,6 +379,35 @@ constants.js ─ IMAGE_SIZE=512, TELESCOPE_COLORS, ARRAY_PRESETS, STATION_SEFD, 
 
 ## LAST UPDATED
 
+2026-07-27 — NOISE-SLIDER PERCEPTUAL REMAP — MERGED + PUSHED to main (98e9f1c..7895409, LIVE).
+Report: "a tiny shift in the noise slider destroys the image." Diagnosed by instrumenting the REAL
+worker (self-shim + read-only telemetry — CLEAN component count / visRms / stopLevel — proven
+non-invasive: noise=0 dirty+restored byte-identical to pristine). Swept 24 noiseScale steps × 10
+realizations on the M87*/EHT2017 default. **Cause = MAPPING ARTIFACT (case A), NOT physics:** NCC(σ)
+smooth & monotonic (intermediate images reachable), σ exactly linear (not pathological), **DR pinned
+at 100** so the 80/200 contour flip never fires (case B out), and the default (0) sits at the flat
+top not the knee (case C out). The usable band (NCC 1.0→0.5) was crushed into noiseScale [0, 0.03] =
+~3 % of the old linear [0,1] slider → one 0.01 step fell off. **Fix (control layer only,
+useSimulation.js):** `noiseSliderToScale(pos)=(1000^pos−1)/999` at the worker dispatch; **worker.js
++ noise physics UNTOUCHED**; endpoints exact (f(0)=0 default → identity → hashes hold; f(1)=1 max
+preserved). Verified on merged main (fresh port): default reconstructs identical (7298 samples →
+**CLEAN 1397912851 / Dirty 1389367993 unchanged**), slider 25/50/75 % give three distinct/graduated
+reconstructions (recognizable→degrading, vs pure noise under the old map), 0 console errors.
+Diagnostic + before/after montage: `_shared/noise-slider-diagnostic-2026-07-21.md`. decisions.md +
+gotchas.md updated. Honest fork note: the remap fixes NAVIGABILITY only — the steepness is correct
+physics; a "noise-fragility/calibration" concern would be a separate worker-side signed-off pass.
+
+2026-07-27 — CUSTOM-REGIME UI (upload tile + invert relocation) — MERGED + PUSHED (749c2a5..98e9f1c,
+LIVE). (1) Upload is now a 4th `.gallery-btn` tile beside Resolution Target (replaced the dashed
+`.upload-zone` dropzone); hidden `<input type=file>` + handleFileChange + onUpload wiring unchanged.
+(2) Invert-brightness moved OUT of the Source Image gallery (ImageGallery.js) to its own labeled
+control under the "Image Reconstruction" heading (App.js `#tour-images`); state owner controls.invert
++ handleToggleInvert unchanged, only JSX relocated. **⚠ Discovery: invert is NOT display-only** — it
+reflects the source before the FFT (feeds the worker; useSimulation.js:151→scaledGrayscale→dispatch),
+no-op passthrough when off. Presentation files only (App.js/AppSidebar.js/ImageGallery.js/app.css);
+worker.js diff EMPTY; hashes unchanged (invert defaults off). Verified live: 4 tiles + upload loads;
+invert renders + toggles under reconstruction; 0 errors. See gotchas.md.
+
 2026-07-27 — PASS 2 — user-image BHEX window RE-SWEPT against the corrected beam — MERGED + PUSHED
 to main (7bc4efc..749c2a5, LIVE). The old 300–350 sweep was invalidated by the restore-beam fix
 (the corrected beam is 2× wider). Re-measured via the real worker.js in Node (self-shim, byte-

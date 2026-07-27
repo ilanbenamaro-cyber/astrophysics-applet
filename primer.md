@@ -2,22 +2,29 @@
 
 ACTIVE_PROJECT: Astrophysics Applet — VLBI simulator (vlbi-react/), Harvard EHT talk fall 2026
 
-LAST_COMPLETED: PASS 2 — user-image BHEX window RE-SWEPT against the corrected restore beam —
-MERGED + PUSHED + LIVE on main (merge 749c2a5, 7bc4efc..749c2a5, 2026-07-27). The old 300–350
-sweep was invalidated by the beam fix (2× wider). Re-measured with the REAL worker.js run in Node
-(self-shim → byte-identical CLEAN) + real uvCompute/simCore, over {EHT2017,2022,ngEHT}×{BHEX off/on}
-×FOV 200–1600 on a ring target + WFU seal. WINDOW = EHT 2022 @ **300 μas** (was 350): ground-only a
-bounded partial ring, +BHEX completes to clean concentric rings (ΔNCC +0.044, 0% aliased). Ilan
-picked 300 from the presented table. Closed audit Check 4 (undocumented 350-vs-300), Check 5 (added
-an in-product content-dependence caveat to ResolutionBudget), Check 3 (shipped-default figure now
-self-consistent). Docs: decisions.md entry + CUSTOM-SOURCE-PHYSICS.md re-swept (old section marked
-SUPERSEDED) + full grid in _shared/user-image-bhex-resweep-2026-07-21.md.
+LAST_COMPLETED (most-recent first, all LIVE on main, 2026-07-27):
+1. NOISE-SLIDER PERCEPTUAL REMAP (merge 7895409). "A tiny shift destroys the image" diagnosed via
+   the instrumented real worker (self-shim + read-only telemetry, proven non-invasive) → cause =
+   MAPPING ARTIFACT (case A), NOT physics: NCC(σ) smooth/monotonic, σ exactly linear, DR pinned at
+   100 (no contour flip → case B out), default 0 at the flat top not the knee (case C out). The
+   usable band (NCC 1→0.5) was ~3% of the old linear [0,1] slider. Fix = control-layer only:
+   `noiseSliderToScale(pos)=(1000^pos−1)/999` at the worker dispatch (useSimulation.js); worker.js
+   + noise physics UNTOUCHED; endpoints exact (f(0)=0, f(1)=1) → hashes unchanged. Diagnostic +
+   before/after montage: _shared/noise-slider-diagnostic-2026-07-21.md.
+2. CUSTOM-REGIME UI (merge 98e9f1c). Upload is now a 4th gallery tile beside Resolution Target
+   (was a dashed dropzone); invert-brightness moved out of the Source Image gallery to its own
+   labeled control under the "Image Reconstruction" heading. ⚠ Discovery: invert is NOT display-only
+   — it reflects the source before the FFT (feeds the worker); no-op when off. Presentation-only
+   diffs; hashes unchanged.
+3. PASS 2 — user-image BHEX window RE-SWEPT vs the corrected beam (merge 749c2a5). WINDOW =
+   EHT 2022 @ **300 μas** (was 350; Ilan picked 300 from the table). Closed audit Checks 3/4/5. Docs:
+   decisions.md + CUSTOM-SOURCE-PHYSICS.md re-swept + _shared/user-image-bhex-resweep-2026-07-21.md.
 
-CRITICAL HASH STATE (UNCHANGED this pass — worker.js untouched): CLEAN **1397912851**, Dirty
-**1389367993**, Ground Truth 1904227387. Pass 2 was Custom-regime only; the M87* reconstruction path
-is byte-identical (proven: worker/uvCompute/simCore/simRender/black-hole.png identical baseline↔
-merged; sole constants.js change = Custom-only CUSTOM_DEFAULT_FOV_UAS 350→300). Any assertion of the
-OLDER CLEAN hash 2154452775 is STALE (that was pre-beam-fix).
+CRITICAL HASH STATE (UNCHANGED across ALL three passes this session — worker.js never written):
+CLEAN **1397912851**, Dirty **1389367993**, Ground Truth 1904227387. Each pass was proven
+control/display-layer only by the input-diff gate (reconstruction path byte-identical baseline↔merged;
+the noise remap is identity at the default noise 0). Any assertion of the OLDER CLEAN hash 2154452775
+is STALE (that was pre-beam-fix).
 
 MEASUREMENT NOTE (reusable): the recorded canvas-FNV ring hashes are NOT reproducible from a naive
 full-RGBA FNV of `.contour-map-canvas` (the original harness hashed a different byte-source — likely
