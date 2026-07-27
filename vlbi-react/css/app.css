@@ -403,18 +403,6 @@ html, body {
 .gallery-btn .icon { font-size: 16px; line-height: 1; }
 .gallery-btn .glabel { font-size: var(--fs-2xs); color: var(--text-secondary); text-align: center; }
 .gallery-btn .glabel-bold { font-size: var(--fs-sm); font-weight: 600; color: var(--text-primary); text-align: center; }
-.upload-zone {
-  border: 1px dashed var(--border);
-  border-radius: 6px;
-  padding: 10px;
-  text-align: center;
-  cursor: pointer;
-  font-size: 11px;
-  color: var(--text-secondary);
-  transition: border-color 150ms ease, background 150ms ease;
-}
-.upload-zone:hover { border-color: var(--accent-teal); background: var(--bg-2); color: var(--text-primary); }
-
 /* ── CLEAN toggle ── */
 /* ── Controls Panel ── */
 .control-row {

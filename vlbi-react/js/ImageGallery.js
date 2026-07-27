@@ -28,16 +28,14 @@ export function ImageGallery({ selected, onSelect, onUpload, inverted = false, o
           <span className=${p.icon ? 'glabel' : 'glabel-bold'}>${p.label}</span>
         </button>
       `)}
-    </div>
-    <div
-      className="upload-zone"
-      onClick=${() => fileRef.current && fileRef.current.click()}
-      role="button"
-      tabIndex="0"
-      aria-label="Upload your own image"
-      onKeyDown=${(e) => e.key === 'Enter' && fileRef.current && fileRef.current.click()}
-    >
-      ↑ Upload your own image
+      <button
+        className="gallery-btn"
+        onClick=${() => fileRef.current && fileRef.current.click()}
+        aria-label="Upload your own image"
+      >
+        <span className="icon">↑</span>
+        <span className="glabel">Upload</span>
+      </button>
     </div>
     <input
       ref=${fileRef}
