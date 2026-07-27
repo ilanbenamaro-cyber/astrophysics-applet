@@ -1031,3 +1031,37 @@ delta but "before" is a blob, not a partial ring — fails the pedagogical inten
 array (EHT 2022 still wins the partial→complete test under the corrected beam).
 TRIGGERS_REVIEW_IF: the restore beam changes again (re-sweep); a new showcase image replaces the
 resolution target; the N=512 grid / 1,760 μas aliasing ceiling changes.
+
+---
+
+### Noise slider: exponential perceptual remap in the CONTROL LAYER (worker.js unchanged)
+DATE: 2026-07-27
+LAST_VERIFIED: 2026-07-27
+EXPIRES: NEVER
+STATUS: ACTIVE
+
+DECISION: The Noise slider position [0,1] is mapped to the worker's `noiseScale` by
+`noiseSliderToScale(pos) = (1000^pos − 1)/999` (useSimulation.js), applied ONLY at the worker
+dispatch (`noise: noiseSliderToScale(controls.noise)`). The slider stays min0/max1/step0.01; the
+worker's noise PHYSICS is unchanged (`worker.js` untouched — σ still linear in noiseScale, per the
+Per-baseline SEFD note above).
+RATIONALE: Reported "a tiny shift in the noise slider destroys the image." Instrumented diagnostic
+(`_shared/noise-slider-diagnostic-2026-07-21.md`, real worker + read-only telemetry) classified this
+as a **mapping artifact (case A), not a physics/calibration issue**: on the M87*/EHT default the
+entire usable SNR band (NCC 1.0→0.5) lives in noiseScale ∈ [0, ~0.03] — ~3 % of the old linear
+[0,1] slider — so one 0.01 step fell off a real-but-SMOOTH, continuous SNR cliff. NCC(σ) is smooth
+and monotonic (intermediate images exist and are reachable), σ is exactly linear (not pathological),
+DR is pinned at 100 so the contour-threshold flip never fires (case B excluded), and the default (0)
+sits at the flat top, not on the knee (case C excluded). The exponential map dedicates most of the
+travel to the usable band so equal slider travel ≈ equal perceptual change. Endpoints exact: f(0)=0
+(default → byte-identical noiseless reconstruction) and f(1)=1 (max noiseScale preserved).
+CONSEQUENCES: **Control-layer only — CLEAN 1397912851 / Dirty 1389367993 UNCHANGED** (default is
+noise 0 → map(0)=0 → identical reconstruction; verified). The displayed slider value is now a
+position, not the raw noiseScale (still unitless 0–1). 25/50/75 % travel → noiseScale 0.0046/0.031/
+0.177 (before/after montage in `_shared/noise-diag-assets/`).
+ALTERNATIVES_REJECTED: touching worker.js / the noise model (would be a physics re-baseline needing
+Alejandro sign-off — NOT warranted, physics verified correct); merely shrinking the slider max/step
+(still linear — unequal perceptual travel); moving the default (forbidden — and would move hashes).
+TRIGGERS_REVIEW_IF: the noise model or default source/array changes the usable-band width materially
+(re-tune BASE from a fresh diagnostic); a physics concern about noise *calibration* (not slider feel)
+is raised — that is a separate worker-side, signed-off pass.
