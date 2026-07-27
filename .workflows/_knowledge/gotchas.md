@@ -940,3 +940,38 @@ DETECTION: displayed "Beam FWHM" ≈ ½ the λ/B "Resolution" for the same confi
 directly-measured point-source PSF FWHM.
 
 RESOLVED: YES — commit 2f7b258 (worker.js, sigma conversion + comment only).
+
+---
+
+### The recorded canvas-FNV ring hashes are NOT reproducible from a naive full-RGBA hash — gate on byte-identical INPUTS instead
+DATE_DISCOVERED: 2026-07-27
+AREA: any "ring path unchanged" regression check (the CLEAN 1397912851 / Dirty 1389367993 invariants)
+SEVERITY: MEDIUM (verification methodology — avoids a rabbit hole)
+
+WHAT HAPPENED: verifying Pass 2 didn't regress the ring path, I hashed `.contour-map-canvas`
+`getImageData` RGBA with canonical FNV-1a (seed 2166136261, prime 16777619) after loading the exact
+invariant config (M87*, EHT 2017, black-hole, noise 0, N=512 — confirmed live: 7298 samples,
+10,883 km). Got **649482518 (Dirty) / 4212531466 (CLEAN)** — neither matches the recorded
+1389367993 / 1397912851. Swept variants (R-only, RGB-no-alpha, FNV-1 vs -1a, seed 0) — none matched.
+
+ROOT CAUSE: the original hash harness (used to set the invariants across prior passes) hashed a
+DIFFERENT byte-source than the rendered canvas RGBA — most likely the worker's Float64 `dirty`/
+`restored` output buffers (pre-colormap), not the viridis-mapped + contour-overlaid canvas. That
+harness script was never committed, so the exact number is not reproducible from the app alone.
+
+HOW TO AVOID: do NOT try to re-derive the historical FNV number to prove "unchanged" — you can burn
+a lot of time and still not match a harness you don't have. The reconstruction is a pure function of
+worker.js + the source image + uvPoints + params; so the rigorous, self-contained regression gate is
+to prove those INPUTS are byte-identical: `git diff <baseline>..HEAD -- vlbi-react/js/worker.js
+vlbi-react/js/uvCompute.js vlbi-react/js/simCore.js vlbi-react/js/simRender.js assets/black-hole.png`
+must be EMPTY, and any constants.js change must not touch the M87* path (Pass 2's only change was the
+Custom-only CUSTOM_DEFAULT_FOV_UAS). Then confirm live that the M87* reconstruction still runs (right
+sample count + baseline, 0 console errors). If you ever need a NUMERIC differential, hash the canvas
+the SAME way on the baseline commit and on HEAD and compare THOSE two (a consistent self-baseline) —
+never against the historical absolute value.
+
+DETECTION: your freshly-computed canvas FNV ≠ the recorded invariant even though the config is
+provably correct and the worker diff is empty → you're hashing a different byte-source, not seeing a
+regression.
+
+RESOLVED: N/A — methodology note. Pass 2 ring path proven unchanged by the input-diff gate above.

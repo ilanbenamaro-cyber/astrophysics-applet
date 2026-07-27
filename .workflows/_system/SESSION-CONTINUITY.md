@@ -379,6 +379,27 @@ constants.js ─ IMAGE_SIZE=512, TELESCOPE_COLORS, ARRAY_PRESETS, STATION_SEFD, 
 
 ## LAST UPDATED
 
+2026-07-27 — PASS 2 — user-image BHEX window RE-SWEPT against the corrected beam — MERGED + PUSHED
+to main (7bc4efc..749c2a5, LIVE). The old 300–350 sweep was invalidated by the restore-beam fix
+(the corrected beam is 2× wider). Re-measured via the real worker.js in Node (self-shim, byte-
+identical CLEAN) + real uvCompute/simCore over {EHT2017,2022,ngEHT}×{BHEX off/on}×FOV 200–1600 on a
+ring target + WFU seal. WINDOW = EHT 2022 @ **300 μas** (was 350): ground-only a bounded partial
+ring, +BHEX completes to clean concentric rings (ΔNCC +0.044, 0% aliased). 300 chosen by Ilan from
+the presented table — the peak delta of the legible-before region AND the cleanest partial→complete
+visual (montage-verified, not NCC alone); closes the old undocumented 350-vs-300 choice (audit
+Check 4). Showcase array (EHT 2022) unchanged under the wider beam. Also: content-dependence caveat
+now surfaced in-product (ResolutionBudget, Check 5); CUSTOM-SOURCE-PHYSICS re-swept (old 2026-07-17
+section marked SUPERSEDED); Check 3 shipped-default figure made self-consistent. **worker.js
+UNTOUCHED — no reconstruction math; Dirty 1389367993 / CLEAN 1397912851 UNCHANGED**, proven
+byte-identical: worker.js/uvCompute/simCore/simRender/black-hole.png are identical baseline↔merged,
+and the sole constants.js change is the Custom-only CUSTOM_DEFAULT_FOV_UAS 350→300 (read nowhere in
+the M87* path); live M87* reconstruction runs correctly (7298 samples, 10,883 km), 0 console errors.
+Custom loads at 300 (image 270 μas, beam 19.9 μas, N_res 14) verified on merged main, fresh no-cache
+port. Files: constants.js, ResolutionBudget.js, app.css, decisions.md, CUSTOM-SOURCE-PHYSICS.md,
+_shared/user-image-bhex-resweep-2026-07-21.md. Merge 749c2a5.
+⚠ Standing human TODO (unchanged): projector-laptop CLEAN timing gate before the Harvard talk
+(CLEAN ~119 ms on dev, well under budget). Two untracked _prompts/*.md remain untracked (pre-existing).
+
 2026-07-21 — P0 restore-beam HWHM/FWHM fix — MERGED + PUSHED to main (c5331da..8bcbc30, LIVE):
 the audit (custom-regime-audit-2026-07-21.md, CHECK 2) found the CLEAN restore beam was built from
 the PSF HWHM divided by 2.3548 as if FWHM → beam 2× too narrow since S4. Alejandro signed off.
