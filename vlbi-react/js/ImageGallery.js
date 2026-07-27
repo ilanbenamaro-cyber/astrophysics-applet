@@ -1,6 +1,6 @@
 import { html, useRef } from './core.js';
 
-export function ImageGallery({ selected, onSelect, onUpload, inverted = false, onToggleInvert }) {
+export function ImageGallery({ selected, onSelect, onUpload }) {
   const fileRef = useRef(null);
   const presets = [
     { name: 'blackhole', label: 'Black Hole', icon: '⬤' },
@@ -28,16 +28,14 @@ export function ImageGallery({ selected, onSelect, onUpload, inverted = false, o
           <span className=${p.icon ? 'glabel' : 'glabel-bold'}>${p.label}</span>
         </button>
       `)}
-    </div>
-    <div
-      className="upload-zone"
-      onClick=${() => fileRef.current && fileRef.current.click()}
-      role="button"
-      tabIndex="0"
-      aria-label="Upload your own image"
-      onKeyDown=${(e) => e.key === 'Enter' && fileRef.current && fileRef.current.click()}
-    >
-      ↑ Upload your own image
+      <button
+        className="gallery-btn"
+        onClick=${() => fileRef.current && fileRef.current.click()}
+        aria-label="Upload your own image"
+      >
+        <span className="icon">↑</span>
+        <span className="glabel">Upload</span>
+      </button>
     </div>
     <input
       ref=${fileRef}
@@ -49,14 +47,5 @@ export function ImageGallery({ selected, onSelect, onUpload, inverted = false, o
     <p style=${{ fontSize: '11px', color: 'var(--text-secondary)', textAlign: 'center', margin: '4px 0 0' }}>
       Images are processed locally and never stored or transmitted
     </p>
-    ${onToggleInvert ? html`
-      <button
-        className=${'btn btn-ghost btn-xs invert-toggle' + (inverted ? ' is-on' : '')}
-        style=${{ width: '100%', marginTop: '6px', justifyContent: 'center' }}
-        onClick=${onToggleInvert}
-        aria-pressed=${inverted}
-        title="Invert brightness so dark ink becomes the emitter on dark sky — real sources are bright on dark"
-      >${inverted ? '✓ Inverted (ink = emission)' : 'Invert brightness (ink → emission)'}</button>
-    ` : null}
   </div>`;
 }
