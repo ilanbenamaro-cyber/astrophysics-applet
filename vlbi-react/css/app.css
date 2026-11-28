@@ -105,6 +105,37 @@ html, body {
   gap: 16px;
   align-items: center;
 }
+/* Desktop header as a three-column grid: title | Tour | buttons and stats.
+   The Tour button used to be centred with inline absolute positioning (App.js), which ignores
+   its neighbours: it covered Physics Notes up to ~1475px wide (~1620px at the Large font size).
+   Grid tracks cannot overlap. With room to spare the two 1fr side columns are equal, so Tour
+   sits exactly at the page centre as before; when space runs short the buttons column keeps its
+   max-content width and the title column gives way, wrapping its text.
+   Items are placed by column so compare mode, which renders no Tour button, still lays out.
+   !important is needed only to beat the inline style. At 1100px and below the layout stacks and
+   this block does not apply. */
+@media (min-width: 1101px) {
+  .header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+    column-gap: 16px;
+  }
+  .header-inner { grid-column: 1; min-width: 0; }
+  .header .tour-launch-btn {
+    grid-column: 2;
+    position: static !important;
+    left: auto !important;
+    transform: none !important;
+    white-space: nowrap;
+  }
+  .header-stats { grid-column: 3; justify-self: end; }
+}
+/* Tighter spacing where the title would otherwise wrap to many lines. */
+@media (min-width: 1101px) and (max-width: 1599px) {
+  .header { column-gap: 12px; }
+  .header .tour-launch-btn { padding: 8px 16px; }
+  .header-stats { gap: 10px; }
+}
 .stat {
   font-size: var(--fs-sm);
   color: var(--text-secondary);
