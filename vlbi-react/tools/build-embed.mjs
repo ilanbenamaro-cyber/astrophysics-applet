@@ -496,6 +496,14 @@ block (block editor / Kubio):
 ${snippets.fallback}
 
 
+Size
+----
+The snippets are full content width and 900 pixels tall, shrinking to fit shorter windows
+but never below 720. Any content width from 1101 pixels up gets the full desktop layout with
+every header button clear; on narrower desktop widths the title text wraps onto more lines.
+At 1100 pixels and narrower, the panels stack and scroll inside the frame.
+
+
 Troubleshooting
 ---------------
 - The iframe disappears when the page is saved: the account lacks the unfiltered_html

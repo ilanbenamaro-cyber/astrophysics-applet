@@ -1,0 +1,26 @@
+<!--
+  Ready-to-paste WordPress embeds for the VLBI simulator.
+
+  Copy ONE snippet, the lines between its START and END comments, into a Custom HTML block
+  (block editor / Kubio). build-embed.mjs copies these same snippets into the README, so edit
+  them here.
+
+  Size, measured: 900px tall, shrinking to 90% of a shorter window, never below 720px. The desktop
+  layout works from 1101px wide with every header button clear, including Hello's 1140px content
+  width; narrower desktop widths wrap the title text. At 1100px and narrower the panels stack and
+  scroll inside the frame.
+-->
+
+<!-- DEFAULT. Snippet B: paste into a Custom HTML block (block editor / Kubio).
+     Needs the vlbi-simulator folder in the web root (see README.txt). -->
+<!-- SNIPPET B START -->
+<iframe src="/vlbi-simulator/" title="VLBI Interferometry Simulator" style="display:block;width:100%;height:900px;max-height:90vh;min-height:720px;border:0;" allow="fullscreen; clipboard-write" loading="lazy"></iframe>
+<p><a href="/vlbi-simulator/" target="_blank" rel="noopener">Open the simulator</a></p>
+<!-- SNIPPET B END -->
+
+<!-- FALLBACK. Snippet A: paste into a Custom HTML block (block editor / Kubio).
+     Use only if the folder cannot be hosted on this website. -->
+<!-- SNIPPET A START -->
+<iframe src="https://ilanbenamaro-cyber.github.io/astrophysics-applet/vlbi-react/" title="VLBI Interferometry Simulator" style="display:block;width:100%;height:900px;max-height:90vh;min-height:720px;border:0;" allow="fullscreen; clipboard-write" loading="lazy"></iframe>
+<p><a href="https://ilanbenamaro-cyber.github.io/astrophysics-applet/vlbi-react/" target="_blank" rel="noopener">Open the simulator</a></p>
+<!-- SNIPPET A END -->
