@@ -590,7 +590,9 @@ RESOLVED: N/A — invariants to preserve.
 □ black-hole.png's bright ring spans only ~42.6% of its frame — NEVER assume the ring fills the image. A fixed sourceFraction of 0.525 displayed an ~18 μas ring labeled "42 μas" (2.3× undersized → ~2 restore beams → blob, the Act C/D "doesn't read as a black hole" bug). Measure with measureRingFraction + size with zoomSource (tourScene.js); scale bars computed from shadow/FOV, never 42/80 literals. ⚠ FLAGGED: the LIVE APP sidebar still says "Source: 42 μas (52.5% of FOV)" under the same assumption — out of tour scope, not yet fixed.
 □ CLEAN + noise on the tour's 42 μas source: ANY noise > 0 raises the dirty-border 3σ floor above the peak → ZERO CLEAN components (restored == dirty), and ≥0.25× visibility RMS erases the ring entirely. Hence Act C's slider range is 0…0.25 and drawResidualSparkline must say "no components above 3σ — noise-limited" when series < 2 (an empty plot reads as a bug).
 □ Tour Act C progressEvery must be 1 — CLEAN on the true-size ring stops ~iter 11, so iter-20 progress sampling starves the residual sparkline.
-□ KaTeX displayMode ships 1em top/bottom margins (.katex-display) — at a 38vh tour text panel that pushes the bound-values row (incl. the Act E hedge) below the fold. Kept at margin:2px 0 in tour.css; after ANY narrative copy change, verify .tour-body scrollHeight == clientHeight on every act at 1440×900.
+□ KaTeX displayMode ships 1em top/bottom margins (.katex-display) — at a 38vh tour text panel that pushes the bound-values row (incl. the Act E hedge) below the fold. Kept at margin:2px 0 in tour.css. ⚠ SUPERSEDED 2026-11-28: the narrative now SCROLLS BY DESIGN (.tour-body overflow-y:auto + sticky bottom fade; measured overflow 213–455 px per act even at 1440×900), so "scrollHeight == clientHeight" no longer holds — never use it as a gate or to size an embed. After any narrative copy change, gate instead on: act title, nav buttons and the pinned equation fully in view on every act (1440×900 and 1140×720).
+□ Header layout (≥1101px) is a CSS grid (app.css): header-inner | tour-launch-btn | header-stats, placed by grid-column. The Tour button's inline `position:absolute; left:50%` (App.js) is overridden with !important — keep the three header children and their classes if App.js's header is edited. ≤1100px (stacked) is NOT covered: Tour still overlaps Cite at ~760px (open).
+□ Layout measurements: the DEFAULT a11y font size is `small` (App.js:36); a saved setting in localStorage persists per origin and silently changes header heights. Measure after `await document.fonts.ready` — pre-font numbers understated the old Tour overlap (looked clear at 1380px; really ~1330 small / ~1475 medium / ~1620 large).
 □ tourEarth.js is a module SINGLETON (one WebGL context shared by Acts B & E). Never instantiate per act; Tour.js calls disposeTourEarth() on tour unmount. Earth look must stay derived from globeHelpers.loadEarthTextures + the Globe.js register — do not invent a separate globe style.
 □ tourGalaxy nebula must not drift laterally (non-tiling wash → visible seam) — it breathes (alpha oscillation); parallax comes from the star layers only. Galaxy luminance stays below the gold data layer (DESIGN-LANGUAGE: gold = live computation is brightest).
 □ ENGINE-REAL TOUR additions now also OBSOLETE: tier tabs/narrativeTriple (single `narrative` since 2026-06-11), tourScene drawEarth/sphereProject/stationOnGlobe + makeStars/drawStarfield (tourEarth.js / tourGalaxy.js), drawConvolutionReveal (Act C pipeline restage).
@@ -999,3 +1001,47 @@ assume moving/renaming it is display-only; but toggling the DEFAULT (off→on) o
 change the reconstruction (only the off state is hash-safe).
 
 RESOLVED: N/A — design note (invert relocation, merge 98e9f1c).
+
+---
+
+### Header Tour button covered Physics Notes: inline absolute centring ignores neighbours
+DATE_DISCOVERED: 2026-11-28
+AREA: vlbi-react/js/App.js (header markup), vlbi-react/css/app.css (header grid)
+SEVERITY: MEDIUM (desktop UI; hit the WordPress embed at the Hello theme's 1140px content width)
+
+WHAT HAPPENED: the Tour button is centred with inline `position:absolute; left:50%;
+transform:translateX(-50%)`. It doesn't take part in the header's flex layout, so as the right-hand
+buttons + stats grew it sat on top of Physics Notes (78px covered at 1101px) and the title block.
+The overlap ran to ~1330px at the default (small) font, ~1475px at medium, ~1620px at large, and also
+depended on how many stats were showing — a width-band fix ("1101–1320px") would have left it broken.
+
+FIX (aa378a8, CSS only): at ≥1101px the header is a grid,
+`grid-template-columns: minmax(0,1fr) auto minmax(max-content,1fr)`. Tracks can't overlap; with room
+the side columns are equal so Tour stays exactly centred; when short, the buttons column keeps its
+max-content and the title wraps. Tighter spacing below 1600px. Items placed by grid-column so compare
+mode (no Tour button) still lays out.
+
+HOW TO AVOID: never absolutely position an element inside a row whose neighbours change width.
+Verify a "button is clear" claim with an elementFromPoint probe at the button's left/centre/right,
+across widths AND a11y font sizes, after fonts load — and prove the probe fails with the fix removed
+(negative control: deleting the rule in-page flagged Physics Notes).
+
+RESOLVED: YES for ≥1101px. OPEN: stacked layout (≤1100px) still has Tour covering Cite.
+
+---
+
+### Tooling: `git merge -F -` and Playwright MCP run_code files
+DATE_DISCOVERED: 2026-11-28
+AREA: session tooling (git, Playwright MCP)
+SEVERITY: LOW (wastes a step; fails loudly)
+
+WHAT HAPPENED: (1) `git merge --no-ff -F - <<EOF` fails with "could not read file '-'" — unlike
+`git commit -F -`, merge does not read the message from stdin; nothing is merged. (2) Playwright MCP
+`browser_run_code_unsafe` with `filename` only reads files under the repo root or `.playwright-mcp/`
+(git-ignored), and separate calls do NOT share `globalThis`.
+
+HOW TO AVOID: write the merge message to a scratch file and pass its path. For reusable Playwright
+runners put the file in `.playwright-mcp/` and pass config via `page.context().__cfg` (the context
+object persists between calls). Delete the runner afterwards.
+
+RESOLVED: N/A — tooling notes.

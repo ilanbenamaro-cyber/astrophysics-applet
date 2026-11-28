@@ -514,3 +514,22 @@ per-result main-thread work must be near-linear and must be measured at the wors
 (sparse array × max custom FOV × detail-rich source), not the default. (3) The fix
 pattern: spatial-hash + union-find replaces pairwise proximity clustering at identical
 semantics (fixed 20,585 → ≤64 ms, same recipe).
+
+---
+
+### Layout "it's clear" claims: measure under real conditions, and prove the probe can fail
+DATE: 2026-11-28
+CATEGORY: workflow
+APPLIES_TO: any responsive/UI fix or embed sizing in vlbi-react
+
+LEARNING: Two measurements in the header-overlap fix looked green and were wrong. (1) Geometry read
+before web fonts loaded said the old overlap ended at ~1380px; after `document.fonts.ready` it ran to
+~1475px (medium) / ~1620px (large), so the requested 1101–1320px band fix would have shipped broken
+at 1440. (2) Header heights differed between runs because a leftover a11y font setting in
+localStorage overrode the app's real default (`small`). A width-band fix was replaced by a grid that
+can't overlap at all. The tour-text "scrollHeight == clientHeight" gate also turned out to be stale
+(narrative scrolls by design).
+IMPLICATION: (1) Measure after fonts load, on a fresh origin or with the font size set explicitly,
+across all three a11y sizes. (2) Run an elementFromPoint clickability probe and show it FAILS with the
+fix removed before trusting its pass. (3) Prefer layouts that cannot overlap over thresholds tuned to
+today's content. (4) Re-check an old gate against current CSS intent before using it to size anything.

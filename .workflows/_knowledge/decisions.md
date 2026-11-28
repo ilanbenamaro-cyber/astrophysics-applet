@@ -1065,3 +1065,73 @@ Alejandro sign-off — NOT warranted, physics verified correct); merely shrinkin
 TRIGGERS_REVIEW_IF: the noise model or default source/array changes the usable-band width materially
 (re-tune BASE from a fresh diagnostic); a physics concern about noise *calibration* (not slider feel)
 is raised — that is a separate worker-side, signed-off pass.
+
+---
+
+### Portable embed: a generated, fully vendored COPY for WordPress — live source untouched
+DATE: 2026-11-28
+LAST_VERIFIED: 2026-11-28
+EXPIRES: NEVER
+STATUS: ACTIVE
+
+DECISION: The simulator is shipped to the WFU physics WordPress site as a static folder produced by
+`vlbi-react/tools/build-embed.mjs` (Node built-ins + system `zip`, no npm deps). It writes
+`vlbi-react/embed-dist/` and `embed-dist.zip` (both git-ignored via `vlbi-react/.gitignore`): a
+relative-path copy with every CDN dependency vendored (esm.sh React/htm/topojson via an import
+crawler, three + 5 addons, KaTeX + 60 fonts, Google Fonts, globe textures, world-atlas 2.0.2) and the
+9 `../assets/` references rewritten to `./assets/`. The live source and GitHub Pages are NOT changed
+by the build. Embedding: `vlbi-react/tools/wordpress-embed.html` holds the snippets (copied into the
+README by the build) — **B (default): `src="/vlbi-simulator/"`** (self-hosted folder in the web
+root), **A (fallback): GitHub Pages URL**. Size: `width:100%; height:900px; max-height:90vh;
+min-height:720px`.
+RATIONALE: The app had to run from a subfolder of another site with no CDN access and inside an
+iframe. A crawler was needed because esm.sh `?bundle` still emits root-absolute specifiers
+(`/react@18.3.1/...`) that break under a subpath. Vendored modules are saved as `.js`, not `.mjs`,
+because many Apache configs serve `.mjs` as octet-stream and browsers refuse the module. `./` in a
+WordPress snippet resolves against the page URL, so B uses a root-relative path. The zip holds one
+top-level folder so extracting in the web root can't scatter files beside wp-config.php. Height:
+measured at 1140×H — the tour is a full-window overlay; at 900 it matches the 1440×900 reference
+(nav/title/equation visible in all acts), and 720 is the floor where they stay visible.
+CONSEQUENCES: The build fails loud (non-zero exit) on any failed download, rewrite-count mismatch,
+remaining CDN reference, non-relative vendored import, `.mjs` output, or a change to the sha256 of
+the six reconstruction inputs (worker.js, uvCompute.js, simCore.js, simRender.js, constants.js,
+black-hole.png). `VERSION.txt` records commit, `dirty`, build time and those hashes; deliver only a
+`dirty: false` build. Delivered zip: built from c6fb6c9 (merged to main as ad4bb3a, 2026-11-28),
+verified on the extracted folder: subfolder mount, all external requests blocked (+ negative control:
+unmodified source goes blank), same- and cross-origin iframe, byte-identical inputs.
+KNOWN LIMITS (left unfixed): `App.js:31` reads localStorage unguarded — a cross-origin frame with
+storage denied goes blank (affects fallback A only; B is same-origin). `globeHelpers.js:41` is a
+dead fallback URL. WFU response headers (X-Frame-Options/CSP) unverified (403 to probes) — README
+troubleshooting covers it.
+ALTERNATIVES_REJECTED: changing the live app to self-host its dependencies (larger blast radius;
+GitHub Pages works as is); iframe of GitHub Pages only (depends on an external site and on
+third-party storage; kept as fallback A); `?bundle` without a crawler (broken under subpaths).
+TRIGGERS_REVIEW_IF: an import-map entry, CDN URL or `../assets/` reference is added (update the
+build's expected rewrite counts); the header or tour layout changes height needs; WFU moves off
+WordPress or forbids custom HTML blocks.
+
+---
+
+### Desktop header is a three-column CSS grid (title | Tour | buttons)
+DATE: 2026-11-28
+LAST_VERIFIED: 2026-11-28
+EXPIRES: NEVER
+STATUS: ACTIVE
+
+DECISION: At ≥1101px `.header` is `display:grid; grid-template-columns: minmax(0,1fr) auto
+minmax(max-content,1fr)` with header-inner / tour-launch-btn / header-stats placed in columns 1/2/3;
+the Tour button's inline absolute centring is overridden (`position:static !important`,
+`transform:none !important`). 1101–1599px tightens spacing (column-gap 12px, Tour padding 8px 16px,
+stats gap 10px). CSS only (`css/app.css`, aa378a8); js/ untouched.
+RATIONALE: The absolutely centred Tour button covered Physics Notes up to ~1330/1475/1620px
+(small/medium/large font). Grid tracks cannot overlap, so this holds at any width, font size and stat
+count, while keeping the exact page-centred Tour wherever there is room (≥1440px at medium) —
+visually unchanged on wide screens.
+CONSEQUENCES: Narrow-desktop headers are taller because the title wraps (default font: 92px at 1101,
+79px at 1140–1200, 60px from 1320). Verified: zero covered buttons 1101–1920px × small/medium/large,
+no horizontal overflow, compare mode and tour launch OK; live on GitHub Pages at 1140px.
+ALTERNATIVES_REJECTED: a 1101–1400px band putting Tour in the flex row (still overlapped above 1400
+at medium/large font); moving the button in App.js (a js/ change for a pure layout problem); keeping
+the old layout and documenting "use a ≥1320px section" in the embed README (wrong at larger fonts).
+TRIGGERS_REVIEW_IF: header children change in App.js; new header stats/buttons are added; the
+≤1100px stacked header is reworked (it still has Tour covering Cite).

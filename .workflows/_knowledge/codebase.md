@@ -410,6 +410,12 @@ pairId key format: `"${tel_a.id}-${tel_b.id}"` (string, e.g. "3-7"). Never use a
 
 GitHub Pages from `main` branch root. Push to `main` = live within ~60 seconds.
 
+**Self-hosted embed (WordPress):** `node vlbi-react/tools/build-embed.mjs` → `vlbi-react/embed-dist/`
++ `embed-dist.zip` (git-ignored; vendored, relative-path copy; README.txt + VERSION.txt inside).
+Snippets live in `vlbi-react/tools/wordpress-embed.html` (B = `/vlbi-simulator/`, default; A = GitHub
+Pages). Build fails loud on any rewrite-count mismatch, CDN leftover, or reconstruction-input hash
+change. See decisions.md 2026-11-28.
+
 ---
 
 ## Last Updated
@@ -537,3 +543,8 @@ GitHub Pages from `main` branch root. Push to `main` = live within ~60 seconds.
   distinct mask cells / π·r_max² from uvPoints (worker's round-and-wrap quantization), and
   hosts the add-elements ladder (setSelectedArrayPreset+handleLoadArrayPreset, handleToggleBHEX).
   Rendered in App.js above the reconstruction (single mode).
+
+2026-11-28 — Portable embed + header grid (merged ad4bb3a, LIVE): new `vlbi-react/tools/`
+  (build-embed.mjs, wordpress-embed.html) + `vlbi-react/.gitignore` (embed-dist/, embed-dist.zip).
+  Header at ≥1101px is a CSS grid (header-inner | tour-launch-btn | header-stats) in app.css; the
+  Tour button's inline absolute centring in App.js is overridden by CSS. No js/ or worker changes.

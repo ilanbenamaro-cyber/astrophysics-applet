@@ -292,14 +292,17 @@ Full VLBI simulation pipeline — S1 through S12c complete:
 
 ## WHAT TO DO NEXT
 
-Everything is LIVE on main (origin at `53b1541`, pushed 2026-07-16 — carries the
-contour-freeze fix + Invert stress pass and the 0915a6b docs sync).
+Everything is LIVE on main (origin at `ad4bb3a`, pushed 2026-11-28 — portable embed + header grid).
 
+0. **Hand the embed to Alejandro** — `vlbi-react/embed-dist.zip` (built from c6fb6c9; rebuild with
+   `node vlbi-react/tools/build-embed.mjs` on a clean tree if it's missing — it's git-ignored). The
+   README inside is written for whoever has hosting access. After install, check `/vlbi-simulator/`
+   on the real WFU site (headers were unverifiable from here).
 1. **⚠ Re-run the tour timing gate on the projector laptop** before the talk (Blocker #3). If CLEAN > 300 ms there, flip presenter-mode Act C to cached-frame playback.
 2. **Send Alejandro the sweep evidence** — `.workflows/_system/CUSTOM-SOURCE-PHYSICS.md` + the two sweep montages (his correction, confirmed by measurement; the live site now demonstrates it: upload the seal, click the array ladder).
 3. **Harvard EHT talk preparation** — presenter-mode tour; a reference compare-mode screenshot (EHT 2017 vs ngEHT Phase 1, both CLEAN on M87* @ 230 GHz). The custom-upload + array-ladder demo is a strong live moment.
 4. **Future enhancements** (all require Alejandro sign-off): multi-component sources; dynamic source structure; frequency-dependent source size; re-expose Export FITS button.
-5. **Knowledge base is current as of 2026-07-15** — synced post custom-source physics correction.
+5. **Knowledge base is current as of 2026-11-28** — synced post portable-embed merge.
 
 ---
 
@@ -378,6 +381,21 @@ constants.js ─ IMAGE_SIZE=512, TELESCOPE_COLORS, ARRAY_PRESETS, STATION_SEFD, 
 ---
 
 ## LAST UPDATED
+
+2026-11-28 — PORTABLE WORDPRESS EMBED + HEADER GRID — MERGED (--no-ff, ad4bb3a) + PUSHED to main
+(5d8805e..ad4bb3a, LIVE). Three commits from feature/portable-embed: ea1468f `tools/build-embed.mjs`
+(vendored relative-path copy → git-ignored `vlbi-react/embed-dist.zip`, fails loud), aa378a8 header
+grid (CSS only — Tour button no longer covers Physics Notes from 1101px up at any a11y font size;
+centred as before when there's room), c6fb6c9 `tools/wordpress-embed.html` snippets (B self-hosted
+`/vlbi-simulator/` default, A GitHub Pages fallback; 900px / 90vh / min 720, re-measured at 1140px).
+Delivered zip (4.11 MB) built from c6fb6c9, `dirty: false`, six reconstruction-input hashes == source
+== main. Step 4 on the EXTRACTED zip all passed: /physics/vlbi-simulator/ subpath (0 console errors,
+80 same-origin requests, no-slash redirect), all external requests blocked (0 aborted; vendor
+textures/fonts/KaTeX load) + negative control (unmodified source goes blank), same- and cross-origin
+iframe, byte-identical inputs. Known: cross-origin frame + denied storage = blank (App.js:31, fallback
+A only); stacked ≤1100px header still has Tour over Cite. decisions.md + gotchas.md (tour narrative
+scrolls by design — old scrollHeight gate SUPERSEDED) + codebase.md updated. **CLEAN 1397912851 /
+Dirty 1389367993 unchanged** (worker + inputs byte-identical).
 
 2026-07-27 — NOISE-SLIDER PERCEPTUAL REMAP — MERGED + PUSHED to main (98e9f1c..7895409, LIVE).
 Report: "a tiny shift in the noise slider destroys the image." Diagnosed by instrumenting the REAL

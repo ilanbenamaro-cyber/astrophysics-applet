@@ -1,45 +1,51 @@
-# primer.md — session handoff (2026-07-27)
+# primer.md — session handoff (2026-11-28)
 
 ACTIVE_PROJECT: Astrophysics Applet — VLBI simulator (vlbi-react/), Harvard EHT talk fall 2026
 
-LAST_COMPLETED (most-recent first, all LIVE on main, 2026-07-27):
-1. NOISE-SLIDER PERCEPTUAL REMAP (merge 7895409). "A tiny shift destroys the image" diagnosed via
-   the instrumented real worker (self-shim + read-only telemetry, proven non-invasive) → cause =
-   MAPPING ARTIFACT (case A), NOT physics: NCC(σ) smooth/monotonic, σ exactly linear, DR pinned at
-   100 (no contour flip → case B out), default 0 at the flat top not the knee (case C out). The
-   usable band (NCC 1→0.5) was ~3% of the old linear [0,1] slider. Fix = control-layer only:
-   `noiseSliderToScale(pos)=(1000^pos−1)/999` at the worker dispatch (useSimulation.js); worker.js
-   + noise physics UNTOUCHED; endpoints exact (f(0)=0, f(1)=1) → hashes unchanged. Diagnostic +
-   before/after montage: _shared/noise-slider-diagnostic-2026-07-21.md.
-2. CUSTOM-REGIME UI (merge 98e9f1c). Upload is now a 4th gallery tile beside Resolution Target
-   (was a dashed dropzone); invert-brightness moved out of the Source Image gallery to its own
-   labeled control under the "Image Reconstruction" heading. ⚠ Discovery: invert is NOT display-only
-   — it reflects the source before the FFT (feeds the worker); no-op when off. Presentation-only
-   diffs; hashes unchanged.
-3. PASS 2 — user-image BHEX window RE-SWEPT vs the corrected beam (merge 749c2a5). WINDOW =
-   EHT 2022 @ **300 μas** (was 350; Ilan picked 300 from the table). Closed audit Checks 3/4/5. Docs:
-   decisions.md + CUSTOM-SOURCE-PHYSICS.md re-swept + _shared/user-image-bhex-resweep-2026-07-21.md.
+LAST_COMPLETED (most-recent first, all LIVE on main, 2026-11-28):
+1. PORTABLE WORDPRESS EMBED (merge ad4bb3a, --no-ff, pushed 5d8805e..ad4bb3a). `vlbi-react/tools/
+   build-embed.mjs` writes a fully vendored, relative-path COPY to `vlbi-react/embed-dist/` +
+   `embed-dist.zip` (both git-ignored); live source untouched. Snippets in `vlbi-react/tools/
+   wordpress-embed.html`: B (default) `src="/vlbi-simulator/"` self-hosted; A (fallback) GitHub Pages.
+   Size 900px / max 90vh / min 720 (re-measured at 1140px). Delivered zip (4.11 MB) built from
+   c6fb6c9, VERSION.txt `dirty: false`, six input hashes == source == main. Step 4 passed on the
+   EXTRACTED zip: subpath mount, all-external-blocked (+ negative control), same/cross-origin iframe,
+   byte-identical inputs. Plan: ~/.claude/plans/files-to-read-first-jazzy-dawn.md.
+2. HEADER GRID (aa378a8, CSS only). At ≥1101px the header is title | Tour | buttons as a grid, so the
+   Tour button can no longer cover Physics Notes at any width or a11y font size; still exactly centred
+   when there's room. Title wraps on narrow desktop (default font: 92px at 1101, 79 at 1140).
+3. Knowledge sync: decisions.md (embed build + header grid), gotchas.md (tour narrative SCROLLS BY
+   DESIGN — old "scrollHeight == clientHeight" gate SUPERSEDED; layout-measurement + tooling notes),
+   codebase.md, SESSION-CONTINUITY.md, MEMORY.md.
 
-CRITICAL HASH STATE (UNCHANGED across ALL three passes this session — worker.js never written):
-CLEAN **1397912851**, Dirty **1389367993**, Ground Truth 1904227387. Each pass was proven
-control/display-layer only by the input-diff gate (reconstruction path byte-identical baseline↔merged;
-the noise remap is identity at the default noise 0). Any assertion of the OLDER CLEAN hash 2154452775
-is STALE (that was pre-beam-fix).
+CRITICAL HASH STATE (unchanged — worker.js and all six reconstruction inputs byte-identical):
+CLEAN **1397912851**, Dirty **1389367993**, Ground Truth 1904227387. Any assertion of the OLDER CLEAN
+hash 2154452775 is STALE (pre-beam-fix, which is merged and live since 8bcbc30, 2026-07-21).
 
-MEASUREMENT NOTE (reusable): the recorded canvas-FNV ring hashes are NOT reproducible from a naive
-full-RGBA FNV of `.contour-map-canvas` (the original harness hashed a different byte-source — likely
-the Float64 reconstruction buffer). To prove the ring path is unchanged, verify byte-identical
-INPUTS via git diff (worker.js/uvCompute/simCore/simRender/black-hole.png + M87*-path constants),
-not by re-deriving the number. See gotchas.md.
+MEASUREMENT NOTES (reusable):
+- The app's DEFAULT a11y font is `small` (App.js:36). Measure layout after `document.fonts.ready`, on
+  a fresh origin or with the font size set explicitly — a saved setting skews header heights.
+- Ring hashes are NOT reproducible from a naive canvas FNV; prove the ring path unchanged by
+  byte-identical INPUTS (git diff/cmp of worker.js, uvCompute, simCore, simRender, constants,
+  black-hole.png). See gotchas.md.
+- Playwright: never-used port + no-cache server (scratchpad nocache_server pattern); run_code files
+  must live in `.playwright-mcp/`; pass config via `page.context().__cfg`.
 
-EXACT_NEXT_STEP: No open code task queued. Everything from the restore-beam fix + Pass 2 is LIVE.
-Candidate follow-ups if asked: (1) the LIVE-APP sidebar still says "Source: 42 μas (52.5% of FOV)"
-under the black-hole ring-fraction assumption the tour already fixed (flagged in gotchas, out of
-prior scope); (2) optionally track the two untracked _prompts/*.md files.
+EXACT_NEXT_STEP: Hand `vlbi-react/embed-dist.zip` to Alejandro (or whoever has WFU hosting access);
+the README inside covers install. It's git-ignored — if missing, rebuild with
+`node vlbi-react/tools/build-embed.mjs` on a clean tree and confirm `dirty: false`. After install,
+load https://<wfu-site>/vlbi-simulator/ and the page with snippet B (WFU headers were unverifiable).
 
-OPEN_BLOCKERS: none code-side. Standing HUMAN TODO before the talk: re-run the tour CLEAN timing
-gate on the PROJECTOR laptop (if CLEAN > 300 ms there, switch presenter-mode Act C to cached-frame
-playback; numbers in TOUR-ENGINE-AUDIT.md §2). CLEAN ~119 ms on dev.
+OPEN (not blockers):
+- Stacked layout (≤1100px): Tour button still covers Cite (~760px). Out of the embed's desktop scope.
+- `App.js:31` unguarded localStorage → blank app in a cross-origin frame with storage denied
+  (affects fallback snippet A only).
+- LIVE-APP sidebar still says "Source: 42 μas (52.5% of FOV)" under the old ring-fraction assumption
+  (flagged in gotchas).
+- `feature/portable-embed` branch still exists (merged; delete when convenient).
+- Two untracked `.workflows/_prompts/*.md` files — intentionally left uncommitted.
+- HUMAN TODO before the talk: re-run the tour CLEAN timing gate on the PROJECTOR laptop (if CLEAN >
+  300 ms, switch presenter-mode Act C to cached-frame playback; TOUR-ENGINE-AUDIT.md §2).
 
 LOCKED ANCHORS (never move): θ 24.7/23.6/24.8/26.7 μas, max baseline 10,883 km, shadow coeff 2√27,
 ring 42 μas, BHEX "characteristic ~ R⊕+h", Dirty hash 1389367993, CLEAN hash 1397912851.
