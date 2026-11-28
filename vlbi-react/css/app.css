@@ -136,6 +136,33 @@ html, body {
   .header .tour-launch-btn { padding: 8px 16px; }
   .header-stats { gap: 10px; }
 }
+/* Stacked header (1100px and narrower): the title takes a full row; Tour and the buttons + stats
+   share the row below and wrap, so nothing is positioned on top of anything. The inline absolute
+   centring on Tour (App.js) covered Physics Notes or Cite here and pushed A11y off-screen at phone
+   widths; !important is needed only to beat that inline style. */
+@media (max-width: 1100px) {
+  .header { flex-wrap: wrap; row-gap: 10px; column-gap: 12px; padding: 10px 16px; }
+  .header-inner { flex: 1 1 100%; min-width: 0; }
+  .header .tour-launch-btn {
+    position: static !important;
+    left: auto !important;
+    transform: none !important;
+    white-space: nowrap;
+    padding: 8px 16px;
+  }
+  .header-stats {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 8px;
+    column-gap: 10px;
+  }
+}
+/* Phone widths: buttons + stats get their own left-aligned rows under Tour. */
+@media (max-width: 600px) {
+  .header-stats { flex-basis: 100%; justify-content: flex-start; }
+}
 .stat {
   font-size: var(--fs-sm);
   color: var(--text-secondary);

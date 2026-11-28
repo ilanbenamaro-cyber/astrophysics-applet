@@ -18,6 +18,47 @@ import { A11yPanel } from './A11yPanel.js';
 import { Tour } from './Tour.js';
 import { SimPane } from './SimPane.js';
 
+// Accessibility display settings persist in localStorage when the browser allows it. Some browsers
+// deny storage to a cross-origin iframe, and then merely touching localStorage throws; reading it
+// during the first render used to blank the whole app. On failure the settings live in memory for
+// this page load instead (they just don't survive a reload), with one tagged warning.
+const A11Y_STORAGE_KEY = 'vlbi-a11y';
+let a11yMemoryCopy = null;
+let storageWarned = false;
+
+function warnStorageUnavailable(err) {
+  if (storageWarned) return;
+  storageWarned = true;
+  console.warn('[a11y] localStorage unavailable; settings will not persist across reloads:', err?.name ?? err);
+}
+
+function loadA11ySettings() {
+  let raw = null;
+  try {
+    raw = window.localStorage.getItem(A11Y_STORAGE_KEY);
+  } catch (err) {
+    warnStorageUnavailable(err);
+    return a11yMemoryCopy ?? {};
+  }
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (err) {
+    console.warn('[a11y] ignoring unreadable saved settings:', err?.name ?? err);
+    return {};
+  }
+}
+
+function saveA11ySettings(settings) {
+  a11yMemoryCopy = settings;
+  try {
+    window.localStorage.setItem(A11Y_STORAGE_KEY, JSON.stringify(settings));
+  } catch (err) {
+    warnStorageUnavailable(err);
+  }
+}
+
 export function App() {
   const left  = useSimulation();
   const right = useSimulation();
@@ -28,7 +69,7 @@ export function App() {
   const [physicsNotesOpen, setPhysicsNotesOpen] = useState(false);
   const [citationOpen, setCitationOpen]     = useState(false);
   const [a11y, setA11y] = useState(() => {
-    const saved = JSON.parse(localStorage.getItem('vlbi-a11y') || 'null') || {};
+    const saved = loadA11ySettings();
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     return {
       highContrast:  saved.highContrast  ?? false,
@@ -40,13 +81,13 @@ export function App() {
   const [tourActive, setTourActive] = useState(false);
   const [tourActIndex, setTourActIndex] = useState(0);
 
-  // Apply a11y data attributes to <html> and persist to localStorage
+  // Apply a11y data attributes to <html> and persist them (localStorage, or memory if denied)
   useEffect(() => {
     const root = document.documentElement;
     a11y.highContrast  ? root.setAttribute('data-high-contrast', '') : root.removeAttribute('data-high-contrast');
     a11y.reducedMotion ? root.setAttribute('data-reduced-motion', '') : root.removeAttribute('data-reduced-motion');
     root.dataset.fontSize = a11y.fontSize;
-    localStorage.setItem('vlbi-a11y', JSON.stringify(a11y));
+    saveA11ySettings(a11y);
   }, [a11y]);
 
   const handleToggleCompare = useCallback(() => {
