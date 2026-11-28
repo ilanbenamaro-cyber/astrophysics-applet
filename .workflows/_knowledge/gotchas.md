@@ -591,7 +591,8 @@ RESOLVED: N/A — invariants to preserve.
 □ CLEAN + noise on the tour's 42 μas source: ANY noise > 0 raises the dirty-border 3σ floor above the peak → ZERO CLEAN components (restored == dirty), and ≥0.25× visibility RMS erases the ring entirely. Hence Act C's slider range is 0…0.25 and drawResidualSparkline must say "no components above 3σ — noise-limited" when series < 2 (an empty plot reads as a bug).
 □ Tour Act C progressEvery must be 1 — CLEAN on the true-size ring stops ~iter 11, so iter-20 progress sampling starves the residual sparkline.
 □ KaTeX displayMode ships 1em top/bottom margins (.katex-display) — at a 38vh tour text panel that pushes the bound-values row (incl. the Act E hedge) below the fold. Kept at margin:2px 0 in tour.css. ⚠ SUPERSEDED 2026-11-28: the narrative now SCROLLS BY DESIGN (.tour-body overflow-y:auto + sticky bottom fade; measured overflow 213–455 px per act even at 1440×900), so "scrollHeight == clientHeight" no longer holds — never use it as a gate or to size an embed. After any narrative copy change, gate instead on: act title, nav buttons and the pinned equation fully in view on every act (1440×900 and 1140×720).
-□ Header layout (≥1101px) is a CSS grid (app.css): header-inner | tour-launch-btn | header-stats, placed by grid-column. The Tour button's inline `position:absolute; left:50%` (App.js) is overridden with !important — keep the three header children and their classes if App.js's header is edited. ≤1100px (stacked) is NOT covered: Tour still overlaps Cite at ~760px (open).
+□ Header layout (≥1101px) is a CSS grid (app.css): header-inner | tour-launch-btn | header-stats, placed by grid-column. The Tour button's inline `position:absolute; left:50%` (App.js) is overridden with !important — keep the three header children and their classes if App.js's header is edited. ≤1100px (stacked) is a wrapping flex header (same !important override; ≤600px buttons/stats on their own rows) — FIXED 2026-11-28 (1a84330); before, Tour covered Physics Notes/Cite and pushed A11y off-screen at 390px.
+□ Never touch localStorage unguarded in render/effects: in a cross-origin iframe with storage denied, merely reading `localStorage` throws SecurityError and blanked the whole app (App.js:31). Use App.js's `loadA11ySettings`/`saveA11ySettings` pattern (try/catch + in-memory fallback + one tagged warning) — FIXED 2026-11-28 (5613901).
 □ Layout measurements: the DEFAULT a11y font size is `small` (App.js:36); a saved setting in localStorage persists per origin and silently changes header heights. Measure after `await document.fonts.ready` — pre-font numbers understated the old Tour overlap (looked clear at 1380px; really ~1330 small / ~1475 medium / ~1620 large).
 □ tourEarth.js is a module SINGLETON (one WebGL context shared by Acts B & E). Never instantiate per act; Tour.js calls disposeTourEarth() on tour unmount. Earth look must stay derived from globeHelpers.loadEarthTextures + the Globe.js register — do not invent a separate globe style.
 □ tourGalaxy nebula must not drift laterally (non-tiling wash → visible seam) — it breathes (alpha oscillation); parallax comes from the star layers only. Galaxy luminance stays below the gold data layer (DESIGN-LANGUAGE: gold = live computation is brightest).
@@ -1026,7 +1027,8 @@ Verify a "button is clear" claim with an elementFromPoint probe at the button's 
 across widths AND a11y font sizes, after fonts load — and prove the probe fails with the fix removed
 (negative control: deleting the rule in-page flagged Physics Notes).
 
-RESOLVED: YES for ≥1101px. OPEN: stacked layout (≤1100px) still has Tour covering Cite.
+RESOLVED: YES — ≥1101px by the grid (aa378a8); ≤1100px by a wrapping stacked header (1a84330, merged
+1673a04, 2026-11-28): verified 390/600/760/1100px × all font sizes, zero covered/off-screen buttons.
 
 ---
 

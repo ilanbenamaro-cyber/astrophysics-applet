@@ -1096,12 +1096,16 @@ CONSEQUENCES: The build fails loud (non-zero exit) on any failed download, rewri
 remaining CDN reference, non-relative vendored import, `.mjs` output, or a change to the sha256 of
 the six reconstruction inputs (worker.js, uvCompute.js, simCore.js, simRender.js, constants.js,
 black-hole.png). `VERSION.txt` records commit, `dirty`, build time and those hashes; deliver only a
-`dirty: false` build. Delivered zip: built from c6fb6c9 (merged to main as ad4bb3a, 2026-11-28),
-verified on the extracted folder: subfolder mount, all external requests blocked (+ negative control:
+`dirty: false` build. Delivered zip: first built from c6fb6c9 (merged as ad4bb3a); REBUILT from
+5613901 (merged as 1673a04, 2026-11-28) after the follow-up fixes below — that is the zip to hand over.
+Both builds verified on the extracted folder: subfolder mount, all external requests blocked (+ negative control:
 unmodified source goes blank), same- and cross-origin iframe, byte-identical inputs.
-KNOWN LIMITS (left unfixed): `App.js:31` reads localStorage unguarded — a cross-origin frame with
-storage denied goes blank (affects fallback A only; B is same-origin). `globeHelpers.js:41` is a
-dead fallback URL. WFU response headers (X-Frame-Options/CSP) unverified (403 to probes) — README
+KNOWN LIMITS: ~~`App.js:31` reads localStorage unguarded — a cross-origin frame with storage denied
+goes blank~~ FIXED 2026-11-28 (5613901, merge 1673a04): the a11y settings read/save go through
+`loadA11ySettings`/`saveA11ySettings` (try/catch + in-memory fallback for the page load + one tagged
+`[a11y]` warning; a corrupt saved value is ignored with its own warning). Re-verified on the rebuilt
+zip: storage-denied cross-origin frame now renders and reconstructs, zero console errors. Still open:
+`globeHelpers.js:41` is a dead fallback URL. WFU response headers (X-Frame-Options/CSP) unverified (403 to probes) — README
 troubleshooting covers it.
 ALTERNATIVES_REJECTED: changing the live app to self-host its dependencies (larger blast radius;
 GitHub Pages works as is); iframe of GitHub Pages only (depends on an external site and on
@@ -1133,5 +1137,10 @@ no horizontal overflow, compare mode and tour launch OK; live on GitHub Pages at
 ALTERNATIVES_REJECTED: a 1101–1400px band putting Tour in the flex row (still overlapped above 1400
 at medium/large font); moving the button in App.js (a js/ change for a pure layout problem); keeping
 the old layout and documenting "use a ≥1320px section" in the embed README (wrong at larger fonts).
-TRIGGERS_REVIEW_IF: header children change in App.js; new header stats/buttons are added; the
-≤1100px stacked header is reworked (it still has Tour covering Cite).
+STACKED HEADER (≤1100px) — FIXED 2026-11-28 (1a84330, merge 1673a04, CSS only): the header wraps —
+title on its own row, Tour + buttons/stats share the next row and wrap; ≤600px the buttons/stats get
+their own left-aligned rows (Tour's inline absolute centring overridden with !important, as on
+desktop). Before: Tour covered Physics Notes/Cite and pushed A11y off-screen at 390px. Verified
+390/600/760/1100px × small/medium/large: zero covered/off-screen buttons, no horizontal overflow,
+compare mode OK; desktop (≥1101px) header height + Tour position unchanged; live at 390 and 1140px.
+TRIGGERS_REVIEW_IF: header children change in App.js; new header stats/buttons are added.
